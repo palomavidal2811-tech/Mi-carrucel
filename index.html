@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carrusel Magtimus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fdf6f0 0%, #f5e6e8 25%, #e8d5e0 50%, #d5c8e0 75%, #f0e6f5 100%);
+            background-size: 400% 400%;
+            animation: gradientMove 20s ease infinite;
+            min-height: 100vh;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        @keyframes gradientMove {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .flower {
+            position: fixed;
+            font-size: 20px;
+            opacity: 0.15;
+            animation: floatFlower 15s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes floatFlower {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-30px) rotate(180deg);
+            }
+        }
+        h2 {
+            text-align: center;
+            font-size: 3.5rem;
+            font-family: 'Playfair Display', serif;
+            font-weight: 400;
+            font-style: italic;
+            margin-top: 60px;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+            color: #8b6f8b;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 300;
+            font-size: 0.85rem;
+            letter-spacing: 4px;
+            color: #b8a0b8;
+            text-transform: uppercase;
+            margin-bottom: 50px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle::before {
+            content: '✿';
+            margin-right: 10px;
+            color: #d4a5d4;
+        }
+
+        .subtitle::after {
+            content: '✿';
+            margin-left: 10px;
+            color: #d4a5d4;
+        }
+
+        .carousel-wrapper {
+            width: 100%;
+            max-width: 1100px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 60px 50px;
+            margin: 0 25px 40px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow:                 0 20px 60px rgba(139, 111, 139, 0.15),
+                0 0 0 1px rgba(255, 255, 255, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .corner-decoration {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            opacity: 0.3;
+        }
+
+        .corner-decoration.top-left {
+            top: 20px;
+            left: 20px;
+            border-top: 2px solid #d4a5d4;
+            border-left: 2px solid #d4a5d4;
+            border-top-left-radius: 10px;
+        }
+
+        .corner-decoration.top-right {
+            top: 20px;
+            right: 20px;
+            border-top: 2px solid #d4a5d4;
+            border-right: 2px solid #d4a5d4;
+            border-top-right-radius: 10px;
+        }
+
+        .corner-decoration.bottom-left {
+            bottom: 20px;
+            left: 20px;
+            border-bottom: 2px solid #d4a5d4;
+            border-left: 2px solid #d4a5d4;
+            border-bottom-left-radius: 10px;
+        }
+
+        .corner-decoration.bottom-right {
+            bottom: 20px;
+            right: 20px;
+            border-bottom: 2px solid #d4a5d4;
+            border-right: 2px solid #d4a5d4;
+            border-bottom-right-radius: 10px;
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 430px;
+            display: flex;            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .carousel__slide {
+            position: absolute;
+            width: 270px;
+            padding: 15px 15px 55px 15px;
+            background: #ffffff;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center center;
+            box-shadow: 
+                0 8px 30px rgba(139, 111, 139, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.8);
+        }
+
+        .carousel__slide .slide-image {
+            width: 100%;
+            height: 290px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f5e6e8, #e8d5e0);
+            position: relative;
+        }
+
+        .carousel__slide .slide-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, transparent 70%, rgba(212, 165, 212, 0.2) 100%);
+            pointer-events: none;
+        }
+
+        .carousel__slide .slide-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease, filter 0.6s ease;
+            filter: saturate(0.85) contrast(0.95) brightness(1.05);
+        }
+
+        .carousel__slide:hover .slide-image img {
+            transform: scale(1.06);            filter: saturate(0.95) contrast(1) brightness(1.08);
+        }
+
+        .carousel__slide .slide-number {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            width: 35px;
+            height: 35px;
+            background: rgba(212, 165, 212, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: white;
+            z-index: 2;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .carousel__slide .slide-title {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #8b6f8b;
+            letter-spacing: 1px;
+        }
+
+        .carousel__slide .slide-desc {
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            right: 20px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 300;
+            font-size: 0.75rem;
+            color: #b8a0b8;
+            letter-spacing: 1px;
+        }
+
+        .carousel__slide .slide-flower {
+            position: absolute;
+            top: 15px;
+            right: 15px;            font-size: 1.2rem;
+            opacity: 0.4;
+            transition: all 0.3s ease;
+        }
+
+        .carousel__slide:hover .slide-flower {
+            opacity: 0.7;
+            transform: rotate(15deg) scale(1.1);
+        }
+
+        .carousel__slide[data-position="-2"] {
+            transform: translateX(-430px) scale(0.7) rotate(-5deg);
+            opacity: 0.4;
+            z-index: 1;
+        }
+
+        .carousel__slide[data-position="-1"] {
+            transform: translateX(-230px) scale(0.85) rotate(-2deg);
+            opacity: 0.7;
+            z-index: 2;
+        }
+
+        .carousel__slide[data-position="0"] {
+            transform: translateX(0) scale(1) rotate(0deg);
+            opacity: 1;
+            z-index: 3;
+            box-shadow: 
+                0 15px 50px rgba(139, 111, 139, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.9);
+        }
+
+        .carousel__slide[data-position="1"] {
+            transform: translateX(230px) scale(0.85) rotate(2deg);
+            opacity: 0.7;
+            z-index: 2;
+        }
+
+        .carousel__slide[data-position="2"] {
+            transform: translateX(430px) scale(0.7) rotate(5deg);
+            opacity: 0.4;
+            z-index: 1;
+        }
+
+        .carousel__slide[data-position="hidden"] {
+            transform: translateX(0) scale(0.5);
+            opacity: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 165, 212, 0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #b8a0b8;
+            transition: all 0.4s ease;
+            z-index: 10;
+        }
+
+        .carousel-btn:hover {
+            background: #f5e6e8;
+            color: #8b6f8b;
+            transform: translateY(-50%) scale(1.08);
+            box-shadow: 0 5px 20px rgba(139, 111, 139, 0.2);
+        }
+
+        .carousel-btn.prev { left: 25px; }
+        .carousel-btn.next { right: 25px; }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 40px;
+        }
+
+        .carousel-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(212, 165, 212, 0.4);
+            border: none;
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .carousel-dot.active {
+            background: #d4a5d4;
+            transform: scale(1.4);            box-shadow: 0 0 12px rgba(212, 165, 212, 0.6);
+        }
+
+        .info-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 35px 40px;
+            margin: 0 25px 60px;
+            max-width: 900px;
+            width: calc(100% - 50px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 40px rgba(139, 111, 139, 0.1);
+            position: relative;
+            z-index: 1;
+            transition: all 0.5s ease;
+        }
+
+        .info-panel::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, #d4a5d4, transparent);
+        }
+
+        .info-panel::after {
+            content: '';
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4a5d4);
+        }
+
+        .info-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 600;
+            color: rgba(212, 165, 212, 0.3);
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            line-height: 1;
+        }
+
+        .info-title {            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #8b6f8b;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            padding-right: 60px;
+        }
+
+        .info-content {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #6b5f6b;
+            font-weight: 400;
+        }
+
+        .info-content p {
+            margin-bottom: 12px;
+        }
+
+        .info-divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, #d4a5d4, transparent);
+            margin: 20px 0;
+        }
+
+        .carousel__slide.pop {
+            animation: popEffect 0.7s ease;
+        }
+
+        @keyframes popEffect {
+            0% { transform: translateX(0) scale(1) rotate(0deg); }
+            50% { transform: translateX(0) scale(1.06) rotate(0deg); }
+            100% { transform: translateX(0) scale(1) rotate(0deg); }
+        }
+
+        .particle {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 1000px) {
+            .carousel__slide { width: 230px; }
+            .carousel__slide .slide-image { height: 250px; }            .carousel__slide[data-position="-2"] { transform: translateX(-330px) scale(0.7) rotate(-5deg); }
+            .carousel__slide[data-position="-1"] { transform: translateX(-170px) scale(0.85) rotate(-2deg); }
+            .carousel__slide[data-position="1"] { transform: translateX(170px) scale(0.85) rotate(2deg); }
+            .carousel__slide[data-position="2"] { transform: translateX(330px) scale(0.7) rotate(5deg); }
+            .carousel-wrapper { padding: 50px 40px; }
+            .info-panel { padding: 30px; }
+            .info-title { font-size: 1.5rem; }
+            .info-number { font-size: 2.5rem; }
+        }
+
+        @media (max-width: 700px) {
+            h2 { font-size: 2.2rem; letter-spacing: 2px; margin-top: 45px; }
+            .subtitle { font-size: 0.7rem; letter-spacing: 3px; }
+            .carousel-wrapper { padding: 45px 20px; margin: 0 15px 30px; }
+            .carousel-container { height: 370px; }
+            .carousel__slide { width: 190px; padding: 12px 12px 50px 12px; }
+            .carousel__slide .slide-image { height: 210px; }
+            .carousel__slide .slide-number {
+                width: 30px;
+                height: 30px;
+                font-size: 0.8rem;
+            }
+            .carousel__slide[data-position="-2"],
+            .carousel__slide[data-position="2"] { opacity: 0; pointer-events: none; }
+            .carousel__slide[data-position="-1"] { transform: translateX(-130px) scale(0.8) rotate(-2deg); }
+            .carousel__slide[data-position="1"] { transform: translateX(130px) scale(0.8) rotate(2deg); }
+            .carousel-btn { width: 42px; height: 42px; font-size: 1.3rem; }
+            .carousel-btn.prev { left: 10px; }
+            .carousel-btn.next { right: 10px; }
+            .info-panel { 
+                padding: 25px 20px; 
+                margin: 0 15px 40px;
+            }
+            .info-title { font-size: 1.3rem; padding-right: 50px; }
+            .info-content { font-size: 0.85rem; }
+            .info-number { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flower" style="top: 10%; left: 5%; animation-delay: 0s;">🌸</div>
+    <div class="flower" style="top: 20%; right: 8%; animation-delay: 3s;">🌺</div>
+    <div class="flower" style="top: 60%; left: 3%; animation-delay: 6s;">🌷</div>
+    <div class="flower" style="bottom: 15%; right: 5%; animation-delay: 9s;">🌼</div>
+    <div class="flower" style="top: 40%; left: 7%; animation-delay: 12s;">✿</div>
+    <div class="flower" style="bottom: 30%; right: 10%; animation-delay: 4s;">❀</div>
+
+    <h2>Magtimus</h2>
+    <div class="subtitle">Pueblo Mágico de Aculco</div>
+    <div class="carousel-wrapper">
+        <div class="corner-decoration top-left"></div>
+        <div class="corner-decoration top-right"></div>
+        <div class="corner-decoration bottom-left"></div>
+        <div class="corner-decoration bottom-right"></div>
+
+        <div class="carousel-container" id="carousel">
+            <button class="carousel-btn prev" onclick="moveSlide(-1)">‹</button>
+            <button class="carousel-btn next" onclick="moveSlide(1)">›</button>
+
+            <div class="carousel__slide" data-position="0" data-index="0">
+                <div class="slide-number">01</div>
+                <div class="slide-flower">🌟</div>
+                <div class="slide-image"><img src="./aculco.jpeg" alt="Aculco" onerror="this.parentElement.style.background='linear-gradient(135deg, #f5e6e8, #e8d5e0)';"></div>
+                <div class="slide-title">Aculco</div>
+                <div class="slide-desc">Pueblo Mágico</div>
+            </div>
+
+            <div class="carousel__slide" data-position="1" data-index="1">
+                <div class="slide-number">02</div>
+                <div class="slide-flower">🔔</div>
+                <div class="slide-image"><img src="./campana.jpeg" alt="Campana" onerror="this.parentElement.style.background='linear-gradient(135deg, #e8d5e0, #d5c8e0)';"></div>
+                <div class="slide-title">Campana</div>
+                <div class="slide-desc">Tradición</div>
+            </div>
+
+            <div class="carousel__slide" data-position="2" data-index="2">
+                <div class="slide-number">03</div>
+                <div class="slide-flower">🏛️</div>
+                <div class="slide-image"><img src="./casa.jpeg" alt="Casa" onerror="this.parentElement.style.background='linear-gradient(135deg, #d5c8e0, #f0e6f5)';"></div>
+                <div class="slide-title">Arquitectura</div>
+                <div class="slide-desc">Colonial</div>
+            </div>
+
+            <div class="carousel__slide" data-position="hidden" data-index="3">
+                <div class="slide-number">04</div>
+                <div class="slide-flower">💧</div>
+                <div class="slide-image"><img src="./cascadas.jpeg" alt="Cascadas" onerror="this.parentElement.style.background='linear-gradient(135deg, #f0e6f5, #f5e6e8)';"></div>
+                <div class="slide-title">Cascadas</div>
+                <div class="slide-desc">Naturaleza</div>
+            </div>
+
+            <div class="carousel__slide" data-position="hidden" data-index="4">
+                <div class="slide-number">05</div>
+                <div class="slide-flower">☁️</div>
+                <div class="slide-image"><img src="./cielo.jpeg" alt="Cielo" onerror="this.parentElement.style.background='linear-gradient(135deg, #f5e6e8, #e8d5e0)';"></div>
+                <div class="slide-title">Cielo</div>
+                <div class="slide-desc">Atardeceres</div>
+            </div>
+            <div class="carousel__slide" data-position="hidden" data-index="5">
+                <div class="slide-number">06</div>
+                <div class="slide-flower">🇲🇽</div>
+                <div class="slide-image"><img src="./Hidalgo.jpeg" alt="Hidalgo" onerror="this.parentElement.style.background='linear-gradient(135deg, #e8d5e0, #d5c8e0)';"></div>
+                <div class="slide-title">Miguel Hidalgo</div>
+                <div class="slide-desc">Batalla de 1810</div>
+            </div>
+
+            <div class="carousel__slide" data-position="hidden" data-index="6">
+                <div class="slide-number">07</div>
+                <div class="slide-flower">🌿</div>
+                <div class="slide-image"><img src="./jardin.jpeg" alt="Jardín" onerror="this.parentElement.style.background='linear-gradient(135deg, #d5c8e0, #f0e6f5)';"></div>
+                <div class="slide-title">Jardín</div>
+                <div class="slide-desc">Principal</div>
+            </div>
+
+            <div class="carousel__slide" data-position="hidden" data-index="7">
+                <div class="slide-number">08</div>
+                <div class="slide-flower">✨</div>
+                <div class="slide-image"><img src="./nombre.jpeg" alt="Nombre" onerror="this.parentElement.style.background='linear-gradient(135deg, #f0e6f5, #f5e6e8)';"></div>
+                <div class="slide-title">Letras</div>
+                <div class="slide-desc">Aculco</div>
+            </div>
+
+            <div class="carousel__slide" data-position="hidden" data-index="8">
+                <div class="slide-number">09</div>
+                <div class="slide-flower">⛪</div>
+                <div class="slide-image"><img src="./parroquia.jpeg" alt="Parroquia" onerror="this.parentElement.style.background='linear-gradient(135deg, #f5e6e8, #e8d5e0)';"></div>
+                <div class="slide-title">Parroquia</div>
+                <div class="slide-desc">San Jerónimo</div>
+            </div>
+
+            <div class="carousel__slide" data-position="hidden" data-index="9">
+                <div class="slide-number">10</div>
+                <div class="slide-flower">🏔️</div>
+                <div class="slide-image"><img src="./peña.jpeg" alt="Peña" onerror="this.parentElement.style.background='linear-gradient(135deg, #e8d5e0, #d5c8e0)';"></div>
+                <div class="slide-title">Peña</div>
+                <div class="slide-desc">Paisaje</div>
+            </div>
+        </div>
+
+        <div class="carousel-dots" id="dots"></div>
+    </div>
+
+    <!-- Panel de información -->
+    <div class="info-panel" id="infoPanel">
+        <div class="info-number" id="infoNumber">01</div>
+        <h3 class="info-title" id="infoTitle">Aculco - Pueblo Mágico</h3>
+        <div class="info-divider"></div>        <div class="info-content" id="infoContent">
+            <p id="infoText">Aculco de Espinoza fue declarado Pueblo Mágico en 2015. Ubicado en el estado de Hidalgo, a 140 km de la Ciudad de México, este hermoso pueblo destaca por su arquitectura colonial, calles empedradas, y un ambiente tranquilo que invita a desconectarse. Su nombre en náhuatl significa 'lugar donde hay agua'. Con una altitud de 2,420 metros sobre el nivel del mar, ofrece un clima templado y paisajes montañosos espectaculares.</p>
+        </div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.carousel__slide');
+        const totalSlides = slides.length;
+        let currentIndex = 0;
+        const dotsContainer = document.getElementById('dots');
+        
+        const slideInfo = [
+            {
+                number: "01",
+                title: "Aculco - Pueblo Mágico",
+                text: "Aculco de Espinoza fue declarado Pueblo Mágico en 2015 por la Secretaría de Turismo. Ubicado en el estado de Hidalgo, a 140 km de la Ciudad de México, este hermoso pueblo destaca por su arquitectura colonial, calles empedradas, y un ambiente tranquilo que invita a desconectarse. Su nombre en náhuatl significa 'lugar donde hay agua'. Con una altitud de 2,420 metros sobre el nivel del mar, ofrece un clima templado y paisajes montañosos espectaculares."
+            },
+            {
+                number: "02",
+                title: "La Campana - Sonido de Tradición",
+                text: "Las campanas de Aculco han sonado por siglos marcando el ritmo de la vida cotidiana del pueblo. Su repique anuncia las festividades religiosas, las misas dominicales y celebraciones especiales. Este sonido característico forma parte del patrimonio inmaterial del pueblo, evocando tradición, fe y la identidad cultural de los aculquenses. Cada campanada cuenta historias de generaciones pasadas."
+            },
+            {
+                number: "03",
+                title: "Arquitectura Colonial",
+                text: "Aculco conserva hermosas construcciones de la época colonial con muros de piedra, techos de teja roja y balcones de hierro forjado. Estas edificaciones reflejan la arquitectura tradicional mexicana del siglo XVIII y XIX. Las casas y edificios históricos del centro son testimonio del paso del tiempo y del rico pasado histórico de la región, manteniendo vivo el legado arquitectónico colonial."
+            },
+            {
+                number: "04",
+                title: "Cascadas - Belleza Natural",
+                text: "Las cascadas de Aculco son uno de sus principales atractivos naturales. El agua cristalina cae entre la vegetación creando un ambiente refrescante y relajante. Estas caídas de agua son perfectas para conectar con la naturaleza, tomar fotografías espectaculares y disfrutar de la biodiversidad de la región. Un lugar ideal para escapar del ruido urbano y recargar energías."
+            },
+            {
+                number: "05",
+                title: "Cielo Aculquense",
+                text: "Los atardeceres en Aculco son verdaderos espectáculos naturales. El cielo se tiñe de tonos naranjas, rosas y dorados que contrastan bellamente con las palmeras, tejados y la silueta del pueblo. Estos momentos mágicos son perfectos para la contemplación y la fotografía. La claridad del aire por la altitud permite apreciar cielos estrellados impresionantes durante la noche."
+            },
+            {
+                number: "06",
+                title: "Miguel Hidalgo en Aculco",
+                text: "Tras la victoria en el Monte de las Cruces, Hidalgo decidió no tomar la capital y regresar a Dolores. Llegó a Aculco el 5 de noviembre de 1810 y el 7 de noviembre enfrentó a Félix María Calleja en la Batalla de Aculco, sufriendo su primera derrota. Después, ofició misa en el 'Palo Bendito' como acción de gracias por conservar la vida. El Bulevar Bicentenario 'Miguel Hidalgo' sigue esa misma ruta histórica."
+            },
+            {
+                number: "07",
+                title: "Jardín Principal",
+                text: "El jardín o plaza principal es el corazón social de Aculco. Rodeado de árboles frondosos, bancas y la imponente parroquia, es el lugar de encuentro de locales y visitantes. Aquí se celebran festividades, ferias y eventos comunitarios. Es el espacio ideal para descansar, disfrutar de un helado, observar la vida cotidiana del pueblo y apreciar la arquitectura religiosa que lo rodea."
+            },
+            {
+                number: "08",
+                title: "Letras de Aculco",                text: "Las coloridas letras que forman 'ACULCO' se han convertido en un ícono fotográfico del pueblo. Ubicadas en un espacio visible, representan el orgullo de pertenencia de sus habitantes y son punto de encuentro obligatorio para turistas. Cada letra decorada con colores vibrantes simboliza la alegría, cultura y tradición de este Pueblo Mágico. Un lugar perfecto para capturar recuerdos."
+            },
+            {
+                number: "09",
+                title: "Parroquia de San Jerónimo",
+                text: "La Parroquia de San Jerónimo es el principal templo religioso de Aculco y uno de sus monumentos más emblemáticos. Construida en estilo colonial, destaca por su fachada de piedra, torres campanario y detalles arquitectónicos religiosos. Es el centro de la vida espiritual del pueblo y sede de importantes celebraciones como la fiesta patronal en honor a San Jerónimo. Su interior conserva retablos y arte sacro de gran valor."
+            },
+            {
+                number: "10",
+                title: "La Peña - Paisaje Serrano",
+                text: "Los paisajes montañosos de Aculco incluyen formaciones rocosas impresionantes como 'La Peña'. Estas elevaciones ofrecen vistas panorámicas espectaculares del pueblo y sus alrededores. Son perfectas para el senderismo, la fotografía de naturaleza y apreciar la geografía única de la región. En días nublados, la niebla envuelve las montañas creando un ambiente místico y romántico característico de la sierra hidalguense."
+            }
+        ];
+
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+
+        function updatePositions() {
+            slides.forEach((slide, index) => {
+                let position = index - currentIndex;
+                if (position > totalSlides / 2) position -= totalSlides;
+                if (position < -totalSlides / 2) position += totalSlides;
+
+                if (position < -2 || position > 2) {
+                    slide.setAttribute('data-position', 'hidden');
+                } else {
+                    slide.setAttribute('data-position', position);
+                }
+            });
+
+            document.querySelectorAll('.carousel-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentIndex);
+            });
+            
+            updateInfo();
+        }
+
+        function updateInfo() {
+            const infoNumber = document.getElementById('infoNumber');
+            const infoTitle = document.getElementById('infoTitle');
+            const infoText = document.getElementById('infoText');
+            const infoPanel = document.getElementById('infoPanel');
+            
+            infoPanel.style.opacity = '0';
+            infoPanel.style.transform = 'translateY(10px)';
+                        setTimeout(() => {
+                infoNumber.textContent = slideInfo[currentIndex].number;
+                infoTitle.textContent = slideInfo[currentIndex].title;
+                infoText.innerHTML = `<p>${slideInfo[currentIndex].text}</p>`;
+                
+                infoPanel.style.opacity = '1';
+                infoPanel.style.transform = 'translateY(0)';
+            }, 300);
+        }
+
+        function moveSlide(direction) {
+            currentIndex = (currentIndex + direction + totalSlides) % totalSlides;
+            updatePositions();
+        }
+
+        function goToSlide(index) {
+            currentIndex = index;
+            updatePositions();
+        }
+
+        slides.forEach(slide => {
+            slide.addEventListener('click', function(e) {
+                const position = parseInt(this.getAttribute('data-position'));
+                
+                if (position === 0) {
+                    this.classList.add('pop');
+                    setTimeout(() => this.classList.remove('pop'), 700);
+                    createParticles(e.clientX, e.clientY);
+                } else {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    goToSlide(index);
+                }
+            });
+        });
+
+        function createParticles(x, y) {
+            const colors = ['#f5e6e8', '#e8d5e0', '#d5c8e0', '#f0e6f5', '#d4a5d4', '#b8a0b8'];
+            for (let i = 0; i < 14; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = (Math.PI * 2 * i) / 14;
+                const velocity = 70 + Math.random() * 70;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                
+                document.body.appendChild(particle);                
+                particle.animate([
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+                    { transform: `translate(calc(-50% + ${tx}px), calc(-50% + ${ty}px)) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 850,
+                    easing: 'cubic-bezier(0, .9, .57, 1)',
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        let touchStartX = 0;
+        const carousel = document.getElementById('carousel');
+        
+        carousel.addEventListener('touchstart', e => {
+            touchStartX = e.touches[0].clientX;
+        });
+        
+        carousel.addEventListener('touchend', e => {
+            const touchEndX = e.changedTouches[0].clientX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                moveSlide(diff > 0 ? 1 : -1);
+            }
+        });
+
+        updatePositions();
+    </script>
+
+</body>
+</html>
